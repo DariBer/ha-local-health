@@ -26,6 +26,12 @@ Thanks to everyone who helped.
 | --- | --- |
 | [@cedhuf](https://github.com/cedhuf) | Maintainer |
 
+## Medisana PM 100 connect (`PM100`)
+
+| Who | What |
+| --- | --- |
+| [@DariBer](https://github.com/DariBer) | Added the model, tested |
+
 ## Braun ThermoScan 4 Connect (`IRT3575`)
 
 Nobody yet. If you own one, see [CONTRIBUTING.md](CONTRIBUTING.md).

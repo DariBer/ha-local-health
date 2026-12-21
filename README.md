@@ -15,7 +15,7 @@ Sick of vendor apps that are bad or no longer maintained? Of handing your vitals
 
 **Local Health** keeps your household's health measurements in Home Assistant, with no time limit ([documentation](https://cedhuf.github.io/ha-local-health/)):
 
-- **Its own devices**, read over local Bluetooth: Braun ThermoScan 7 and 4 Connect thermometers, Braun ExactFit 5 Connect blood pressure monitor, Terraillon Color Connect scale, with more to come.
+- **Its own devices**, read over local Bluetooth: Braun ThermoScan 7 and 4 Connect thermometers, Braun ExactFit 5 Connect blood pressure monitor, Terraillon Color Connect scale, Medisana PM 100 connect pulse oximeter, with more to come.
 - **Your other health integrations** (Withings, Google Health and others): link their sensors and every value is kept, instead of what the recorder still holds.
 - **A sidebar panel**: the whole family on one board, a page per person with a chart for each measurement, readings to attribute. It can be turned off in the integration's options.
 - **Your data, in and out**: import years of history from Apple Health or Google Health (Fitbit), with readings that arrive twice through two apps kept once, export everything as CSV or as the whole database.
@@ -47,6 +47,7 @@ Braun Health BLE itself, as it was at 0.1.21, stays on the [`braun-health-ble`](
 | **Braun ThermoScan 4 Connect (`IRT3575`)** | Ear Thermometer | 🧪 Untested | Nobody yet |
 | **Braun ExactFit 5 Connect (`BUA6350`)** | Blood Pressure Monitor | 🧪 Experimental | [1 person](CONTRIBUTORS.md#braun-exactfit-5-connect-bua6350) |
 | **Terraillon Color Connect (`FI2319LB-C`)** | Scale | 🧪 Experimental | [1 person](CONTRIBUTORS.md#terraillon-color-connect-fi2319lb-c) |
+| **Medisana PM 100 connect (`PM100`)** | Pulse Oximeter | 🧪 Experimental | [1 person](CONTRIBUTORS.md#medisana-pm-100-connect-pm100) |
 
 Everything stays local: direct Bluetooth, or any ESPHome Bluetooth proxy, and no vendor account. Each reading reaches Home Assistant within a second, the thermometer's clock is kept right, and failed readings (`LO`, `HI`, error screens) are logged instead of filed.
 
@@ -147,6 +148,7 @@ The other direction: see [Temperatures to Apple Health](https://cedhuf.github.io
 What is known about each device, with captured bytes and evidence levels:
 
 - [ThermoScan 7+ Connect (IRT6575)](https://cedhuf.github.io/ha-local-health/devices/irt6575/): supported.
+- [PM 100 connect](https://cedhuf.github.io/ha-local-health/devices/pm100/): experimental.
 - [ExactFit 5 Connect (BUA6350)](https://cedhuf.github.io/ha-local-health/devices/bua6350/): experimental.
 - [Sources](https://cedhuf.github.io/ha-local-health/sources/): for Apple Health, Withings, Google Health and any other integration, what Local Health keeps and what it does not keep yet.
 - [Scope policy](https://cedhuf.github.io/ha-local-health/devices/scope-policy/): what the integration will not do, such as firmware updates.

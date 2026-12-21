@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
-from . import braun, terraillon
+from . import braun, medisana, terraillon
 from .profile import DeviceProfile
 
-PROFILES: dict[str, DeviceProfile] = {p.model_id: p for p in (*braun.PROFILES, *terraillon.PROFILES)}
+PROFILES: dict[str, DeviceProfile] = {
+    p.model_id: p for p in (*braun.PROFILES, *medisana.PROFILES, *terraillon.PROFILES)
+}
 
 
 def _named(profile: DeviceProfile, name: str | None) -> bool:

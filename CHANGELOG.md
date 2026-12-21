@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### New
+
+- **Medisana PM 100 connect pulse oximeter** (experimental): SpO2 and pulse per person.
+
 ## 0.3.0
 
 ### Fixed

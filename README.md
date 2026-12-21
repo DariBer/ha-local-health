@@ -148,8 +148,9 @@ The other direction: see [Temperatures to Apple Health](https://cedhuf.github.io
 What is known about each device, with captured bytes and evidence levels:
 
 - [ThermoScan 7+ Connect (IRT6575)](https://cedhuf.github.io/ha-local-health/devices/irt6575/): supported.
-- [PM 100 connect](https://cedhuf.github.io/ha-local-health/devices/pm100/): experimental.
 - [ExactFit 5 Connect (BUA6350)](https://cedhuf.github.io/ha-local-health/devices/bua6350/): experimental.
+- [Color Connect (FI2319LB-C)](https://cedhuf.github.io/ha-local-health/devices/fi2319lb-c/): experimental.
+- [PM 100 connect (PM100)](https://cedhuf.github.io/ha-local-health/devices/pm100/): experimental.
 - [Sources](https://cedhuf.github.io/ha-local-health/sources/): for Apple Health, Withings, Google Health and any other integration, what Local Health keeps and what it does not keep yet.
 - [Scope policy](https://cedhuf.github.io/ha-local-health/devices/scope-policy/): what the integration will not do, such as firmware updates.
 - [Architecture](ARCHITECTURE.md): how it is built and why: storage, model, sources, drivers.

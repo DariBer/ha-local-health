@@ -271,6 +271,7 @@ BODY = MeasurementKind(
     format_value=_format_body,
 )
 
+
 def _format_oximetry(record: dict[str, Any], language: str, _unit: str) -> str:
     pulse = "pouls" if language == "fr" else "pulse"
     return f"SpO2 {record.get('spo2')} %, {pulse} {record.get('pulse')}"

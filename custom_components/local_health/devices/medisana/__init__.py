@@ -11,8 +11,9 @@ PROFILES = (
         model_id="PM100",
         manufacturer="Medisana",
         name="Medisana PM 100 connect",
-        ble_name_prefixes=("ChoiceMMed_C208S", "e-Oximeter"),
-        service_uuid=plx.SERVICE_UUID,
+        ble_name_prefixes=("ChoiceMMed_C208S",),
+        # Recognised by name only: 1822 is the standard service of any pulse oximeter.
+        service_uuid="",
         run_session=plx.async_run_session,
         kind=OXIMETRY,
     ),

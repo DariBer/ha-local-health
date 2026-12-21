@@ -18,7 +18,6 @@ if TYPE_CHECKING:
 
 _LOGGER = logging.getLogger(__name__)
 
-SERVICE_UUID = "00001822-0000-1000-8000-00805f9b34fb"
 CONTINUOUS_UUID = "00002a5f-0000-1000-8000-00805f9b34fb"
 SESSION_TIMEOUT = 300
 # Nothing notified for this long: the measurement is over.

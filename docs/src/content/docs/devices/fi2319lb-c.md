@@ -3,8 +3,8 @@ title: "Terraillon Color Connect (FI2319LB-C) support"
 sidebar:
   label: "Color Connect scale"
 ---
-**Status: Experimental.** Implemented from the captures below and tested against them;
-not yet qualified end to end through Home Assistant on the real device.
+**Status: Experimental.** Tested end to end through Home Assistant on one real device, with
+one person. Not yet checked with several people on the same scale.
 
 ## Scope and evidence
 
@@ -129,5 +129,7 @@ survive it.
   birth date or sex is not sent.
 - Weight and heart rate on the device; weight, heart rate and BMI on each person, with
   statistics at the weighing time. Impedance as a device sensor, disabled by default.
+- Heart rate and impedance need bare feet on the electrodes: in socks, the scale sends the
+  weight only.
 - The screen is left as the scale draws it: the one setting tried (`B6`) is acknowledged
   and ignored.

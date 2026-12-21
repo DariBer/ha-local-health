@@ -271,7 +271,40 @@ BODY = MeasurementKind(
     format_value=_format_body,
 )
 
-KINDS = {kind.key: kind for kind in (TEMPERATURE, BLOOD_PRESSURE, BODY)}
+def _format_oximetry(record: dict[str, Any], language: str, _unit: str) -> str:
+    pulse = "pouls" if language == "fr" else "pulse"
+    return f"SpO2 {record.get('spo2')} %, {pulse} {record.get('pulse')}"
+
+
+def _spo2_sensor(**kwargs: Any) -> DeviceSensorDescription:
+    return DeviceSensorDescription(
+        key="spo2",
+        translation_key="spo2",
+        native_unit_of_measurement=PERCENTAGE,
+        suggested_display_precision=0,
+        icon="mdi:water-percent",
+        **kwargs,
+    )
+
+
+OXIMETRY = MeasurementKind(
+    key="oximetry",
+    value_fields=("spo2", "pulse"),
+    metrics={"spo2": "spo2", "pulse": "pulse"},
+    attributes=("perfusion_index",),
+    device_sensors=(
+        _spo2_sensor(record_attributes=True, state_class=SensorStateClass.MEASUREMENT),
+        _pulse_sensor(state_class=SensorStateClass.MEASUREMENT),
+    ),
+    person_sensors=(_spo2_sensor(), _pulse_sensor()),
+    statistics=(
+        Statistic("spo2", PERCENTAGE, None, " SpO2"),
+        Statistic("pulse", BPM, None, " pulse"),
+    ),
+    format_value=_format_oximetry,
+)
+
+KINDS = {kind.key: kind for kind in (TEMPERATURE, BLOOD_PRESSURE, BODY, OXIMETRY)}
 
 # Device sensors every model has, whatever it measures.
 BATTERY = SensorEntityDescription(

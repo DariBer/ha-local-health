@@ -1,10 +1,16 @@
 # Changelog
 
-## Unreleased
+## 0.4.0
 
 ### New
 
-- **Medisana PM 100 connect pulse oximeter** (experimental): SpO2 and pulse per person.
+- **Medisana PM 100 connect pulse oximeter** (experimental): SpO2 and pulse per person. Thanks to [@DariBer](https://github.com/DariBer), who added the model and tested it on their own device ([#5](https://github.com/cedhuf/ha-local-health/pull/5)).
+
+### Documentation
+
+- A device page for the Terraillon Color Connect scale, now tested end to end in Home Assistant.
+- Settings > People and the scale's body profile in the getting started guide.
+- Google Health sleep is counted per day, naps included.
 
 ## 0.3.0
 

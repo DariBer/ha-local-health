@@ -274,9 +274,9 @@ class DeviceSubentryFlow(ConfigSubentryFlow):
                 )
             ] = person_select(False)
         schema[vol.Optional(CONF_PEOPLE, default=chosen)] = person_select(True)
-        if users:
+        if users or self._profile.user_slots:
             schema[vol.Required(CONF_ALWAYS_ASK, default=current.get(CONF_ALWAYS_ASK, False))] = bool
-        elif not self._profile.user_slots:
+        else:
             default = current.get(CONF_DEFAULT_PERSON)
             schema[
                 vol.Optional(

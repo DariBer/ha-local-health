@@ -41,6 +41,7 @@ from ..const import (
     CONF_NOTIFY,
     CONF_PANEL,
     CONF_PEOPLE,
+    CONF_USE_HEART_RATE,
     DOMAIN,
     EVENT_ATTRIBUTION,
     EVENT_FAILED,
@@ -255,6 +256,8 @@ class Device(DataUpdateCoordinator[dict[str, Any]]):
         """Store a record, then attribute it or queue it for a person."""
         kind = self.profile.kind
         record["kind"] = kind.key
+        if self.profile.user_slots and not self.config.get(CONF_USE_HEART_RATE, True):
+            record.pop("heart_rate", None)
         if kind.is_measurement(record):
             record["id"] = record_id(record)
             # Stored right away, unattributed: nothing measured is lost, even if never attributed.

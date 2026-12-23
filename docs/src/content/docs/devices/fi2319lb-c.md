@@ -131,6 +131,8 @@ survive it.
   statistics at the weighing time. Impedance as a device sensor, disabled by default.
 - **Always ask who was on the scale** (off by default) keeps every weighing waiting until a
   person is chosen; the phone notification names the person the scale suggests.
+- **Use heart rate from scale** (on by default): when off, the heart rate is dropped before
+  anything is stored.
 - Heart rate and impedance need bare feet on the electrodes: in socks, the scale sends the
   weight only.
 - The screen is left as the scale draws it: the one setting tried (`B6`) is acknowledged

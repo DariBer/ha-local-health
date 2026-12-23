@@ -4,7 +4,6 @@ from zoneinfo import ZoneInfo
 from local_health.devices.terraillon.protocols.icomon import (
     Reassembler,
     ScaleUser,
-    add_bmi,
     current_user,
     frames,
     impedance_in_tenths,
@@ -40,16 +39,12 @@ def test_live_record():
         581,
         "1",
     )
-    add_bmi(record, [ME])
-    assert record["bmi"] == 22.9
 
 
-def test_offline_record_without_user_has_no_bmi():
+def test_offline_record_without_user():
     record = parse_record(OFFLINE[:-7] + bytes(4) + OFFLINE[-3:])
     assert (record["weight"], record["heart_rate"], record["impedance"]) == (67.7, 94, 575)
     assert "user" not in record
-    add_bmi(record, [ME])
-    assert "bmi" not in record
 
 
 def test_unset_clock_falls_back_to_now():

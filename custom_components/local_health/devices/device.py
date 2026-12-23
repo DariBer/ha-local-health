@@ -402,25 +402,31 @@ class Device(DataUpdateCoordinator[dict[str, Any]]):
 
     async def _async_notify_phones(self, record: dict[str, Any]) -> None:
         """Ask on each chosen phone who the measurement was for."""
-        actions = [
+        message = text(self.hass, "notify_message", record)
+        people = self.people
+        data: dict[str, Any] = {"tag": record["id"]}
+        if self.profile.user_slots:
+            suggested = [p for p in people if record.get("user") and p.get("device_user") == record["user"]]
+            if suggested:
+                message += " " + text(self.hass, "suggestion", name=suggested[0]["name"])
+                # First, as Android shows three buttons at most.
+                people = suggested + [p for p in people if p not in suggested]
+            if self.entry.options.get(CONF_PANEL, True):
+                # A tap opens the panel: "url" is read by the iOS app, "clickAction" by the Android app.
+                data |= {"url": "/local-health", "clickAction": "/local-health"}
+        data["actions"] = [
             {
                 "action": f"{DOMAIN}|{self.subentry.subentry_id}|{record['id']}|{person['person_id']}",
                 "title": person["name"],
             }
-            for person in self.people
+            for person in people
         ] + [
             {
                 "action": f"{DOMAIN}|{self.subentry.subentry_id}|{record['id']}|",
                 "title": text(self.hass, "ignore"),
             }
         ]
-        await self._async_send_to_phones(
-            {
-                "title": self.title,
-                "message": text(self.hass, "notify_message", record),
-                "data": {"tag": record["id"], "actions": actions},
-            }
-        )
+        await self._async_send_to_phones({"title": self.title, "message": message, "data": data})
 
     async def _async_send_to_phones(self, payload: dict[str, Any]) -> None:
         """Notify each chosen phone; a phone removed since must not break the sync."""

@@ -112,3 +112,26 @@ async def test_a_person_picked_by_the_scale_gets_the_bmi_at_once(scale):
     scale.config = {}
     await scale.async_add_record(weighing())
     assert stored(scale) == [(adult, "bmi", 9.7), (adult, "weight", 31.5)]
+
+
+async def test_the_notification_keeps_its_buttons_and_names_the_suggestion(scale):
+    await scale.async_add_record(weighing(user="2"))
+    payload = scale.sent[0]
+    assert payload["message"] == "notify_message suggestion Child"
+    assert [a["title"] for a in payload["data"]["actions"]] == ["Child", "Adult", "Guest", "ignore"]
+    assert payload["data"]["url"] == payload["data"]["clickAction"] == "/local-health"
+
+
+async def test_the_notification_does_not_open_a_panel_turned_off(scale):
+    scale.entry.options = {"panel": False}
+    await scale.async_add_record(weighing(user="2"))
+    data = scale.sent[0]["data"]
+    assert "url" not in data and "clickAction" not in data and len(data["actions"]) == 4
+
+
+async def test_no_suggestion_when_the_scale_recognised_nobody(scale):
+    record = weighing()
+    del record["user"]
+    await scale.async_add_record(record)
+    assert scale.sent[0]["message"] == "notify_message"
+    assert [a["title"] for a in scale.sent[0]["data"]["actions"]] == ["Adult", "Child", "Guest", "ignore"]

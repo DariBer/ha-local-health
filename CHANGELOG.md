@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.5.0
+
+A big thank you to [@DariBer](https://github.com/DariBer), who wrote everything new in this version, with tests and docs, and tries it at home on a scale shared by three people!
 
 ### Added
 

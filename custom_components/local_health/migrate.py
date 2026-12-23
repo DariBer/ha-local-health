@@ -183,7 +183,7 @@ async def async_import_legacy(
             hass,
             DOMAIN,
             "legacy_folder",
-            is_fixable=False,
+            is_fixable=True,
             severity=ir.IssueSeverity.WARNING,
             translation_key="legacy_folder",
         )

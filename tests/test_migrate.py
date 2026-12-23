@@ -9,7 +9,8 @@ from homeassistant.components.recorder.statistics import (
     statistics_during_period,
 )
 from homeassistant.config_entries import ConfigSubentryData
-from homeassistant.helpers import entity_registry as er
+from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.helpers import entity_registry as er, issue_registry as ir
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.components.recorder.common import async_wait_recording_done
@@ -17,6 +18,7 @@ from pytest_homeassistant_custom_component.components.recorder.common import asy
 from custom_components.local_health.const import DOMAIN
 from custom_components.local_health.core.store import Store
 from custom_components.local_health.migrate import LEGACY, async_import_legacy
+from custom_components.local_health.repairs import async_create_fix_flow
 
 
 async def test_a_braun_health_ble_device_moves_over(recorder_mock, hass, tmp_path):
@@ -102,4 +104,30 @@ async def test_a_braun_health_ble_device_moves_over(recorder_mock, hass, tmp_pat
     assert [r["mean"] for r in rows[new_id]] == [37.1]
     (reading,) = store.measurements(person["id"], "body_temperature", hour, hour + timedelta(hours=1))
     assert reading.value == 37.1
+    store.close()
+
+
+async def test_the_repair_deletes_only_the_old_folder(hass, tmp_path):
+    hass.config.config_dir = str(tmp_path)
+    old, new = (tmp_path / "custom_components" / name for name in (LEGACY, DOMAIN))
+    for folder in (old, new):
+        folder.mkdir(parents=True)
+        (folder / "manifest.json").write_text("{}")
+    entry = MockConfigEntry(domain=DOMAIN)
+    entry.add_to_hass(hass)
+    store = Store(str(tmp_path / "health.db"))
+    await async_import_legacy(hass, entry, store)
+    assert ir.async_get(hass).async_get_issue(DOMAIN, "legacy_folder").is_fixable
+
+    flow = await async_create_fix_flow(hass, "legacy_folder", None)
+    flow.hass, flow.issue_id, flow.handler = hass, "legacy_folder", DOMAIN
+    assert (await flow.async_step_init())["type"] is FlowResultType.FORM
+    assert old.exists()
+    assert (await flow.async_step_confirm({}))["type"] is FlowResultType.CREATE_ENTRY
+    assert not old.exists() and new.exists()
+
+    # A second click, once the folder is gone, is not an error.
+    assert (await flow.async_step_confirm({}))["type"] is FlowResultType.CREATE_ENTRY
+    old.write_text("not a folder")
+    assert (await flow.async_step_confirm({}))["reason"] == "delete_failed"
     store.close()

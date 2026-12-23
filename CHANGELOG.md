@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- **Coming from Braun Health BLE, do not remove it in Marketplace (HACS)**, as the repair said until now: it is the same entry as Local Health, which was then deleted or no longer updated. The repair now deletes the old folder itself. If you had removed it, download Local Health in Marketplace again and restart: your devices and measurements are kept. Thanks to [@fuatakgun](https://github.com/fuatakgun) for reporting it ([#6](https://github.com/cedhuf/ha-local-health/issues/6)).
+
 ## 0.4.0
 
 ### New
@@ -50,7 +56,7 @@ Braun Health BLE kept hourly averages and the last reading; every individual mea
 ### Before installing
 
 - **Make a Home Assistant backup.** On first start, Local Health imports your Braun devices and then **deletes the Braun Health BLE entries**. There is no going back without the backup.
-- Once Home Assistant has restarted, a repair asks you to remove Braun Health BLE in HACS. It no longer appears under Settings > Devices & services, which is expected.
+- Once Home Assistant has restarted, a repair asks you to remove Braun Health BLE in HACS. **Do not do it**: it is the same entry as Local Health, which would be deleted and no longer updated. Update Local Health instead, the repair then deletes the old code itself. Braun Health BLE no longer appears under Settings > Devices & services, which is expected.
 
 ### What moves over
 

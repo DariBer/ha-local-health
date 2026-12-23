@@ -33,7 +33,7 @@ Make a Home Assistant backup first. On the first start, Local Health takes over 
 - long-term statistics move to `local_health:<person>_<metric>` (update *Statistics graph* cards that used the old `ha_braun_ble:` ids);
 - events become `local_health_measurement`, `local_health_attribution`, `local_health_ignored`, and the service `local_health.sync`.
 
-A repair then asks you to remove Braun Health BLE in Marketplace.
+A repair then offers to delete the old code. Do not remove Braun Health BLE in Marketplace yourself: it is the same entry as Local Health, which would be deleted and no longer updated. If you already did, download **Local Health** in Marketplace again and restart: your devices and measurements are kept.
 
 Braun Health BLE itself, as it was at 0.1.21, stays on the [`braun-health-ble`](https://github.com/cedhuf/ha-local-health/tree/braun-health-ble) branch. It gets no new work.
 

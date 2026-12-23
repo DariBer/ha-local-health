@@ -13,6 +13,7 @@ import time
 from typing import Any
 
 from bleak import BleakClient
+from bleak.backends.device import BLEDevice
 from bleak.exc import BleakCharacteristicNotFoundError
 from bleak_retry_connector import establish_connection
 
@@ -59,6 +60,8 @@ _LOGGER = logging.getLogger(__name__)
 WAKE_WINDOW = 5
 WAKE_COOLDOWN = 90
 NEXT_ADVERT_TIMEOUT = 30
+# Extra connections when a session fails before the device handed over a record.
+SESSION_RETRIES = 2
 
 
 def record_id(record: dict[str, Any]) -> str:
@@ -103,6 +106,8 @@ class Device(DataUpdateCoordinator[dict[str, Any]]):
         # Recent advert times per receiver, and when the last session ended (monotonic seconds).
         self._adverts: dict[str, deque[float]] = {}
         self._session_ended = 0.0
+        # Records handed over so far: tells whether a failed session delivered anything.
+        self._records_received = 0
         self._state: HAStore[dict[str, Any]] = HAStore(hass, 1, f"{DOMAIN}.device.{subentry.subentry_id}")
         # Measurements waiting to be attributed, oldest first
         self.pending: list[dict[str, Any]] = []
@@ -211,6 +216,25 @@ class Device(DataUpdateCoordinator[dict[str, Any]]):
             _LOGGER.debug("Device %s not available in BLE cache", self.address)
             return
 
+        for attempt in range(1 + SESSION_RETRIES):
+            if attempt:
+                _LOGGER.info(
+                    "Session with %s failed before any record, retrying (%d/%d)",
+                    self.address,
+                    attempt,
+                    SESSION_RETRIES,
+                )
+                ble_device = (
+                    bluetooth.async_ble_device_from_address(self.hass, self.address, connectable=True)
+                    or ble_device
+                )
+            if not await self._async_connect_and_run(ble_device):
+                return
+        # Every attempt failed: wait like after a session, not to keep the device awake.
+        self._session_ended = time.monotonic()
+
+    async def _async_connect_and_run(self, ble_device: BLEDevice) -> bool:
+        """Run one connected session; return True if it failed before handing over a record."""
         disconnected = asyncio.Event()
         details = ble_device.details if isinstance(ble_device.details, dict) else {}
         _LOGGER.info("Connecting to %s through %s", self.address, details.get("source", "local adapter"))
@@ -225,11 +249,14 @@ class Device(DataUpdateCoordinator[dict[str, Any]]):
             )
         except Exception as err:  # noqa: BLE001
             _LOGGER.debug("Could not connect to %s (device likely asleep): %s", self.address, err)
-            return
+            return False
 
+        received = self._records_received
+        failed = False
         try:
             await self.profile.run_session(self, client, disconnected)
         except BleakCharacteristicNotFoundError as err:
+            failed = True
             # BlueZ can keep serving an incomplete GATT table; drop it so the next session rediscovers.
             _LOGGER.warning("Sync failed with %s, clearing its services cache: %s", self.address, err)
             try:
@@ -237,6 +264,7 @@ class Device(DataUpdateCoordinator[dict[str, Any]]):
             except Exception as clear_err:  # noqa: BLE001
                 _LOGGER.debug("Could not clear the services cache of %s: %s", self.address, clear_err)
         except Exception as err:  # noqa: BLE001
+            failed = True
             if client.is_connected:
                 _LOGGER.warning("Sync failed with %s: %s", self.address, err, exc_info=True)
         finally:
@@ -244,10 +272,13 @@ class Device(DataUpdateCoordinator[dict[str, Any]]):
                 await client.disconnect()
             except Exception:  # noqa: BLE001
                 pass
-            # Only a session that connected wakes the screen; a failed attempt may retry at once.
-            self._session_ended = time.monotonic()
             self._adverts.clear()
         _LOGGER.debug("Session with %s closed", self.address)
+        if failed and self._records_received == received:
+            return True
+        # Only a session that connected wakes the screen; a failed attempt may retry at once.
+        self._session_ended = time.monotonic()
+        return False
 
     # Records handed over by the protocol
 
@@ -255,6 +286,7 @@ class Device(DataUpdateCoordinator[dict[str, Any]]):
         """Store a record, then attribute it or queue it for a person."""
         kind = self.profile.kind
         record["kind"] = kind.key
+        self._records_received += 1
         if kind.is_measurement(record):
             record["id"] = record_id(record)
             # Stored right away, unattributed: nothing measured is lost, even if never attributed.

@@ -70,3 +70,17 @@ async def test_retries_stop_and_the_cooldown_starts(scale):
     await scale._async_run_session()
     assert scale.connections == 1 + module.SESSION_RETRIES
     assert scale._session_ended > 0
+
+
+async def test_the_cooldown_starts_when_a_retry_cannot_connect(scale, monkeypatch):
+    async def connect(*_args, **_kwargs):
+        scale.connections += 1
+        if scale.connections > 1:
+            raise BleakError("out of range")
+        return Client()
+
+    monkeypatch.setattr(module, "establish_connection", connect)
+    scale.script = [(0, BleakError("GATT error 133"))]
+    await scale._async_run_session()
+    assert scale.connections == 2
+    assert scale._session_ended > 0

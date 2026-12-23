@@ -229,9 +229,10 @@ class Device(DataUpdateCoordinator[dict[str, Any]]):
                     or ble_device
                 )
             if not await self._async_connect_and_run(ble_device):
-                return
-        # Every attempt failed: wait like after a session, not to keep the device awake.
-        self._session_ended = time.monotonic()
+                break
+        if attempt:
+            # The first attempt woke the device: wait, even if a retry could not connect.
+            self._session_ended = time.monotonic()
 
     async def _async_connect_and_run(self, ble_device: BLEDevice) -> bool:
         """Run one connected session; return True if it failed before handing over a record."""

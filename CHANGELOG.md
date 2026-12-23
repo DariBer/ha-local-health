@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **Always ask who was on the scale**, a new option of the Terraillon scale, off by default: every weighing waits until you choose the person. The phone notification names the person the scale suggests and puts their button first. By [@DariBer](https://github.com/DariBer) ([#10](https://github.com/cedhuf/ha-local-health/pull/10)).
+
+### Fixed
+
+- The BMI is calculated with the height of the person the weighing is given to, not the one the scale suggested. A weighing the scale could not place now gets a BMI too. By [@DariBer](https://github.com/DariBer) ([#9](https://github.com/cedhuf/ha-local-health/pull/9)).
+- A connection that fails before any reading is tried again at once, up to 2 more times: the weighing no longer has to wait for the next one. By [@DariBer](https://github.com/DariBer) ([#8](https://github.com/cedhuf/ha-local-health/pull/8)).
+
 ## 0.4.1
 
 ### Fixed

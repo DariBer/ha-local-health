@@ -350,6 +350,7 @@ class Device(DataUpdateCoordinator[dict[str, Any]]):
     async def _async_attribute(self, record: dict[str, Any], person_id: str) -> None:
         """Give a measurement to a person and refresh their hourly statistics."""
         name = next((p["name"] for p in self.people if p["person_id"] == person_id), "?")
+        await self._async_add_person_fields(record, person_id)
         for measurement in self._measurements(record):
             await self._run(self.store.reattribute, measurement.id, person_id)
         record["person"] = name
@@ -377,6 +378,27 @@ class Device(DataUpdateCoordinator[dict[str, Any]]):
                 ),
                 [StatisticData(start=hour, mean=row["mean"], min=row["min"], max=row["max"])],
             )
+
+    async def _async_add_person_fields(self, record: dict[str, Any], person_id: str) -> None:
+        """Work out and store what depends on the person's profile, such as the BMI."""
+        kind = self.profile.kind
+        if not kind.person_fields:
+            return
+        # A record left waiting by an older version may carry another person's values.
+        stale = {kind.metrics[field] for field in kind.person_fields if field in record}
+        for measurement in self._measurements(record):
+            if measurement.metric in stale:
+                try:
+                    await self._run(self.store.delete_measurement, measurement.id)
+                except KeyError:
+                    pass
+        persons = await self._run(self.store.persons)
+        person = next((p for p in persons if p["id"] == person_id), {})
+        for field, compute in kind.person_fields.items():
+            record.pop(field, None)
+            if (value := compute(record, person)) is not None:
+                record[field] = value
+        await self._run(self.store.add_measurements, self._measurements(record))
 
     async def _async_notify_phones(self, record: dict[str, Any]) -> None:
         """Ask on each chosen phone who the measurement was for."""

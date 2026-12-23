@@ -165,13 +165,6 @@ def parse_record(payload: bytes, tenths: bool = False) -> dict[str, Any]:
     return result
 
 
-def add_bmi(record: dict[str, Any], users: list[ScaleUser]) -> None:
-    """Add the BMI of a record whose user is known."""
-    user = next((u for u in users if str(u.user_id) == record.get("user")), None)
-    if user and record.get("weight"):
-        record["bmi"] = round(record["weight"] / (user.height / 100) ** 2, 1)
-
-
 async def async_scale_users(device: Device) -> list[ScaleUser]:
     """The device's people with a complete body profile, as scale users."""
     persons = {p["id"]: p for p in await device.hass.async_add_executor_job(device.store.persons)}
@@ -250,9 +243,7 @@ async def async_run_session(device: Device, client: BleakClient, disconnected: a
                     await send(current_user(users[0], datetime.now(time_zone)))
                     await send(user_list(users, datetime.now(time_zone).date()))
                 continue
-            record = parse_record(payload, tenths)
-            add_bmi(record, users)
-            await device.async_add_record(record)
+            await device.async_add_record(parse_record(payload, tenths))
             await device.async_synced()
         await device.async_synced()
     finally:

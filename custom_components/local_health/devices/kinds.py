@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 from homeassistant.components.sensor import (
@@ -51,6 +51,8 @@ class MeasurementKind:
     format_value: Callable[[dict[str, Any], str, str], str]
     # Optional context added to notifications, such as the age profile.
     format_details: Callable[[dict[str, Any], str], str] = lambda _record, _language: ""
+    # Fields worked out from the record and the store's person once one is chosen; None when unknown.
+    person_fields: dict[str, Callable[[dict[str, Any], dict[str, Any]], Any]] = field(default_factory=dict)
 
     def is_measurement(self, record: dict[str, Any]) -> bool:
         """Return whether a record carries every value field."""
@@ -215,6 +217,12 @@ def _format_body(record: dict[str, Any], language: str, _unit: str) -> str:
     return text.replace(".", ",") if language == "fr" else text
 
 
+def _bmi(record: dict[str, Any], person: dict[str, Any]) -> float | None:
+    if not (record.get("weight") and person.get("height")):
+        return None
+    return round(record["weight"] / (person["height"] / 100) ** 2, 1)
+
+
 def _weight_sensor(**kwargs: Any) -> DeviceSensorDescription:
     return DeviceSensorDescription(
         key="weight",
@@ -269,6 +277,7 @@ BODY = MeasurementKind(
         Statistic("bmi", "kg/m²", None, " BMI"),
     ),
     format_value=_format_body,
+    person_fields={"bmi": _bmi},
 )
 
 
